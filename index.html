@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yearly Planner</title>
+<meta name="claude:search" content="A planner that works for any year from 1900 to 2100, past or future. Pick a year to see all twelve months at a glance, then use the monthly calendar, a task list with priority and status, top goals and important dates or reminders. Editable, saves in the browser, with backup and CSV export. Similar to a simple Google Calendar or Notion style planner.">
+<style>
+:root{--ink:#243047;--muted:#68758a;--line:#dce3ed;--line2:#cbd5e1;--paper:#fff;--bg:#f3f6fb;--blue:#315b9a;--link:#315b9a;--pale:#eaf1fb;--green:#24734b;--donebg:#e2f4e9;--chip:#edf1f6;--sun:#b3402f;--amber:#e0a100;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--ink:#e4e9f2;--muted:#9aa6ba;--line:#33415a;--line2:#42516c;--paper:#1b2433;--bg:#111826;--blue:#3f6fb5;--link:#8db4ee;--pale:#24344f;--green:#6fd19a;--donebg:#1d3a2c;--chip:#2a3548;--sun:#f08a78;--amber:#f0b429}}
+:root[data-theme="dark"]{color-scheme:dark;--ink:#e4e9f2;--muted:#9aa6ba;--line:#33415a;--line2:#42516c;--paper:#1b2433;--bg:#111826;--blue:#3f6fb5;--link:#8db4ee;--pale:#24344f;--green:#6fd19a;--donebg:#1d3a2c;--chip:#2a3548;--sun:#f08a78;--amber:#f0b429}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Arial,sans-serif}
+header{background:#203b65;color:white;padding:22px max(18px,calc((100% - 1180px)/2))}
+header h1{margin:0;font-size:26px}header p{margin:5px 0 0;color:#dce7f7}
+main{max-width:1180px;margin:22px auto;padding:0 16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat,.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:5px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 16px}
+nav button,.btn{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:9px 14px;border-radius:8px;cursor:pointer;font-weight:600}
+nav button.active,.primary{background:var(--blue);border-color:var(--blue);color:white}
+.panel{margin-bottom:16px}.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 10px}
+input,select,textarea{font:inherit;border:1px solid var(--line2);border-radius:7px;padding:9px;background:var(--paper);color:var(--ink);width:100%}
+textarea{min-height:65px;resize:vertical}label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}
+.formgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.wide{grid-column:span 2}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.weekday{text-align:center;font-weight:bold;color:var(--muted);padding:7px 0}
+.day{min-height:106px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px;overflow-wrap:anywhere}
+.day.muted{opacity:.42}.day.today{border:2px solid var(--blue)}.daynum{font-weight:bold}.event{font-size:12px;margin-top:5px;padding:4px 5px;background:var(--pale);border-radius:5px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--muted)}
+.pill{font-size:12px;border-radius:20px;padding:3px 8px;background:var(--chip);white-space:nowrap}.done{background:var(--donebg);color:var(--green)}
+.hidden{display:none}.empty{color:var(--muted);padding:15px 0}.section{display:none}.section.active{display:block}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:repeat(2,1fr)}.wide{grid-column:span 2}.day{min-height:80px;padding:5px}.event{font-size:10px}.calendar{gap:3px}th,td{padding:7px 5px;font-size:13px}}
+@media(max-width:460px){.day{min-height:65px}.event{display:none}.weekday{font-size:11px}}
+
+.yeargrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.ymonth{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px}
+.ymonth h4{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:baseline;cursor:pointer;color:var(--link)}
+.ymonth h4 small{color:var(--muted);font-weight:normal;font-size:11px}
+.mini{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:12px}
+.mini .wd{color:var(--muted);font-size:10px;font-weight:bold;padding:2px 0}
+.mini .d{padding:5px 0;border-radius:6px;cursor:pointer;position:relative}
+.mini .d:hover{background:var(--pale)}
+.mini .d.sun{color:var(--sun)}
+.mini .d.has{background:var(--pale);font-weight:bold;color:var(--link)}
+.mini .d.ev::after{content:"";position:absolute;right:3px;top:3px;width:5px;height:5px;border-radius:50%;background:var(--amber)}
+.mini .d.alldone{background:var(--donebg);color:var(--green)}
+.mini .d.sel{outline:2px solid var(--blue)}
+.day.now .daynum{color:var(--link);text-decoration:underline}.mini .d.now{box-shadow:inset 0 0 0 1px var(--amber)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+@media(max-width:1000px){.yeargrid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.yeargrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:440px){.yeargrid{grid-template-columns:1fr}}
+@media print{header p,.stats,nav,.toolbar .btn,.actions,#backup{display:none!important}body{background:#fff}.section{display:none!important}#year{display:block!important}.yeargrid{grid-template-columns:repeat(3,1fr)}.ymonth{break-inside:avoid}}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.ov .box{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px;max-width:360px;width:100%}
+.ov .box p{margin:0 0 14px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:#203b65;color:#fff;padding:10px 16px;border-radius:8px;z-index:60;max-width:90%;display:none}
+</style>
+</head>
+<body>
+<div id="toast" role="status"></div>
+<header><h1 id="ptitle">Yearly Planner</h1><p>Calendar • Daily task tracking • Top goals • Important dates</p></header>
+<main>
+<div class="panel"><div class="toolbar" style="margin:0"><div style="display:flex;gap:8px;align-items:center"><button class="btn" id="yprev" aria-label="Previous year">‹</button><input type="number" id="yearinput" min="1900" max="2100" aria-label="Year" style="width:100px;text-align:center;font-weight:bold"><button class="btn" id="ynext" aria-label="Next year">›</button><button class="btn" id="ytoday">Today</button></div><small style="color:var(--muted)">Any year from 1900 to 2100. Entries for all years are kept together.</small></div></div>
+<div class="stats">
+ <div class="stat"><small>Total tasks</small><strong id="total">0</strong></div>
+ <div class="stat"><small>Completed</small><strong id="completed">0</strong></div>
+ <div class="stat"><small>Pending / in progress</small><strong id="pending">0</strong></div>
+ <div class="stat"><small>Goals completed</small><strong id="goalcount">0 / 0</strong></div>
+</div>
+<nav>
+<button class="active" data-tab="year">Year View</button><button data-tab="calendar">Calendar</button><button data-tab="tasks">Task List</button>
+<button data-tab="goals">Top Goals</button><button data-tab="dates">Important Dates</button>
+</nav>
+<section id="year" class="section active">
+ <div class="panel">
+  <div class="toolbar"><h2 id="yeartitle">At a glance</h2></div>
+  <div class="yeargrid" id="yeargrid"></div>
+  <div class="legend"><span><i style="background:var(--pale)"></i>Has tasks</span><span><i style="background:var(--donebg)"></i>All tasks done</span><span><i style="background:var(--amber);border-radius:50%"></i>Important date</span><span>Click a month name or any date to open it</span></div>
+ </div>
+</section>
+<section id="calendar" class="section">
+ <div class="panel">
+  <div class="toolbar"><h2 id="monthtitle"></h2><div style="display:flex;gap:8px;align-items:center">
+   <button class="btn" id="prev">‹</button><select id="month"></select><button class="btn" id="next">›</button>
+  </div></div>
+  <div class="calendar" id="calendargrid"></div>
+ </div>
+ <div class="panel"><h3>Selected day</h3><div id="selectedday" class="empty">Choose a date on the calendar to view its tasks.</div></div>
+</section>
+<section id="tasks" class="section">
+ <div class="panel"><h2 id="taskformtitle">Add a task</h2>
+  <form id="taskform"><input type="hidden" id="taskid">
+   <div class="formgrid">
+    <div><label>Date</label><input type="date" id="taskdate" required min="1900-01-01" max="2100-12-31"></div>
+    <div class="wide"><label>Task</label><input id="taskname" required placeholder="What needs to be done?"></div>
+    <div><label>Category</label><input id="taskcategory" placeholder="Work, study, personal..."></div>
+    <div><label>Priority</label><select id="taskpriority"><option>Medium</option><option>High</option><option>Low</option></select></div>
+    <div><label>Assigned to</label><input id="taskassigned" placeholder="Name"></div>
+    <div><label>Status</label><select id="taskstatus"><option>Pending</option><option>In Progress</option><option>Done</option></select></div>
+    <div class="wide"><label>Notes</label><textarea id="tasknotes" placeholder="Additional details"></textarea></div>
+   </div><div class="actions"><button class="btn primary" type="submit">Save task</button><button class="btn" type="button" id="taskclear">Clear</button></div>
+  </form>
+ </div>
+ <div class="panel"><div class="toolbar"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">All tasks</h2><select id="taskscope" style="width:auto"><option value="year">Selected year</option><option value="all">All years</option></select></div><input id="taskfilter" type="search" placeholder="Search tasks..." style="max-width:260px"></div>
+  <div style="overflow-x:auto"><table><thead><tr><th>Date / Day</th><th>Task</th><th>Category</th><th>Priority</th><th>Status</th><th>Actions</th></tr></thead><tbody id="taskrows"></tbody></table></div>
+  <div id="taskempty" class="empty">No tasks added yet.</div>
+ </div>
+</section>
+<section id="goals" class="section">
+ <div class="panel"><h2 id="goalformtitle">Add a top goal</h2><form id="goalform"><input type="hidden" id="goalid">
+  <div class="formgrid"><div><label>Category</label><input id="goalcategory" placeholder="Personal / Work / Study"></div>
+   <div class="wide"><label>Goal</label><input id="goalname" required placeholder="Your goal"></div>
+   <div class="wide"><label>Next step</label><input id="goalstep" placeholder="First action"></div>
+   <div><label>Status</label><select id="goalstatus"><option>Not Started</option><option>In Progress</option><option>Done</option></select></div>
+   <div><label>Target date</label><input type="date" id="goaldate" min="1900-01-01" max="2100-12-31"></div>
+  </div><div class="actions"><button class="btn primary">Save goal</button><button class="btn" type="button" id="goalclear">Clear</button></div>
+ </form></div>
+ <div class="panel"><h2>Your goals</h2><div id="goalrows"></div></div>
+</section>
+<section id="dates" class="section">
+ <div class="panel"><h2 id="dateformtitle">Add an important date</h2><form id="dateform"><input type="hidden" id="dateid">
+  <div class="formgrid"><div><label>Date</label><input type="date" id="eventdate" required min="1900-01-01" max="2100-12-31"></div>
+   <div class="wide"><label>Event / Reminder</label><input id="eventname" required placeholder="Birthday, appointment, deadline..."></div>
+   <div><label>Category</label><input id="eventcategory" placeholder="Family / Work"></div>
+   <div><label>Priority</label><select id="eventpriority"><option>Medium</option><option>High</option><option>Low</option></select></div>
+   <div class="wide"><label>Notes</label><textarea id="eventnotes"></textarea></div>
+  </div><div class="actions"><button class="btn primary">Save date</button><button class="btn" type="button" id="dateclear">Clear</button></div>
+ </form></div>
+ <div class="panel"><div class="toolbar"><h2 style="margin:0">Important dates & reminders</h2><select id="dscope" style="width:auto"><option value="year">Selected year</option><option value="all">All years</option></select></div><div id="daterows"></div></div>
+</section>
+<div class="panel" id="backup"><div class="toolbar"><div><h3>Backup & data</h3><small style="color:var(--muted)">Your entries save automatically in this browser on this device.</small></div>
+ <div class="actions"><button class="btn" id="export">Download backup</button><label class="btn" style="margin:0;cursor:pointer">Restore backup<input id="importfile" type="file" accept=".json" hidden></label><button class="btn" id="csv">Export tasks CSV</button></div>
+</div><small style="color:var(--muted)">For safety, download a backup regularly. Browser data does not automatically sync to another computer.</small></div>
+</main>
+<script>
+const KEY='planner_data_v1',OLDKEY='planner2027_data_v1';
+const T=new Date(),pad=n=>String(n).padStart(2,'0'),todayISO=T.getFullYear()+'-'+pad(T.getMonth()+1)+'-'+pad(T.getDate());
+let data={tasks:[],goals:[],dates:[]}, month=T.getMonth(), year=T.getFullYear(), selected=todayISO;
+const $=id=>document.getElementById(id);
+const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLDKEY));if(x)data={...data,...x}}catch(e){}}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',4000)}
+function askConfirm(msg,yes){const o=document.createElement('div');o.className='ov';const b=document.createElement('div');b.className='box';const p=document.createElement('p');p.textContent=msg;const a=document.createElement('div');a.className='actions';
+ const ok=document.createElement('button');ok.className='btn primary';ok.textContent='Yes, continue';const no=document.createElement('button');no.className='btn';no.textContent='Cancel';
+ ok.onclick=()=>{o.remove();yes()};no.onclick=()=>o.remove();a.append(ok,no);b.append(p,a);o.append(b);document.body.append(o);no.focus()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast('Could not save in this browser. Download a backup to keep your entries.')}renderAll()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dayName(d){return new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long'})}
+function fmt(d){return new Date(d+'T12:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}
+function renderStats(){const yt=data.tasks.filter(t=>t.date.startsWith(year+'-'));$('total').textContent=yt.length;$('completed').textContent=yt.filter(x=>x.status==='Done').length;$('pending').textContent=yt.filter(x=>x.status!=='Done').length;$('goalcount').textContent=data.goals.filter(x=>x.status==='Done').length+' / '+data.goals.length}
+function renderCalendar(){
+ $('monthtitle').textContent=months[month]+' '+year;$('month').value=month;
+ const first=new Date(year,month,1), offset=first.getDay(), days=new Date(year,month+1,0).getDate(), prevDays=new Date(year,month,0).getDate();
+ let cells='';['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(x=>cells+=`<div class="weekday">${x}</div>`);
+ for(let i=0;i<42;i++){let n=i-offset+1,d,m=month,muted=false;if(n<1){d=prevDays+n;m=month-1;muted=true}else if(n>days){d=n-days;m=month+1;muted=true}else d=n;
+  const date=new Date(year,m,d),iso=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+  const tasks=data.tasks.filter(t=>t.date===iso), events=data.dates.filter(t=>t.date===iso);
+  cells+=`<div class="day ${muted?'muted':''} ${selected===iso?'today':''} ${iso===todayISO?'now':''}" data-date="${iso}"><div class="daynum">${d}</div>${tasks.slice(0,2).map(t=>`<div class="event">${esc(t.task)}</div>`).join('')}${events.slice(0,1).map(t=>`<div class="event">★ ${esc(t.name)}</div>`).join('')}</div>`;
+ }
+ $('calendargrid').innerHTML=cells;
+ document.querySelectorAll('.day').forEach(el=>el.onclick=()=>{selected=el.dataset.date;$('taskdate').value=selected;renderCalendar();renderSelected()});
+ renderSelected();
+}
+function renderSelected(){
+ const ts=data.tasks.filter(t=>t.date===selected),ds=data.dates.filter(t=>t.date===selected);
+ $('selectedday').innerHTML=`<b>${fmt(selected)} — ${dayName(selected)}</b>
+ <div class="actions"><button class="btn primary" onclick="newTaskForSelected()">+ Add task on this date</button><button class="btn" onclick="newDateForSelected()">+ Add reminder</button></div>`
+ +(ts.length?ts.map(t=>`<div class="event" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span>${esc(t.task)} · ${esc(t.status)}</span><button class="btn" onclick="editTask('${t.id}')">Edit</button></div>`).join(''):'')
+ +(ds.length?ds.map(t=>`<div class="event" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span>★ ${esc(t.name)}</span><button class="btn" onclick="editDate('${t.id}')">Edit</button></div>`).join(''):'')
+ +(!ts.length&&!ds.length?'<p class="empty">No tasks or reminders for this day.</p>':'');
+}
+window.newTaskForSelected=()=>{clearTask();$('taskdate').value=selected;document.querySelector('[data-tab="tasks"]').click()};
+window.newDateForSelected=()=>{clearDate();$('eventdate').value=selected;document.querySelector('[data-tab="dates"]').click()};
+function renderTasks(){const q=$('taskfilter').value.toLowerCase(),arr=data.tasks.filter(t=>($('taskscope').value==='all'||t.date.startsWith(year+'-'))&&[t.task,t.category,t.status,t.notes].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.date.localeCompare(b.date));$('taskrows').innerHTML=arr.map(t=>`<tr><td>${fmt(t.date)}<br><small>${dayName(t.date)}</small></td><td><b>${esc(t.task)}</b><br><small>${esc(t.notes||'')}</small></td><td>${esc(t.category)}</td><td>${esc(t.priority)}</td><td><span class="pill ${t.status==='Done'?'done':''}">${esc(t.status)}</span></td><td><button class="btn" onclick="editTask('${t.id}')">Edit</button> <button class="btn" onclick="removeItem('tasks','${t.id}')">Delete</button></td></tr>`).join('');$('taskempty').style.display=arr.length?'none':'block'}
+function renderGoals(){$('goalrows').innerHTML=data.goals.length?data.goals.map(g=>`<div class="panel"><div class="toolbar"><div><b>${esc(g.goal)}</b><br><small>${esc(g.category)} · ${esc(g.step||'')}</small><br><small>Target: ${g.date?fmt(g.date):'Not set'}</small></div><span class="pill ${g.status==='Done'?'done':''}">${esc(g.status)}</span></div><button class="btn" onclick="editGoal('${g.id}')">Edit</button> <button class="btn" onclick="removeItem('goals','${g.id}')">Delete</button></div>`).join(''):'<p class="empty">No goals added yet.</p>'}
+function renderDates(){const dl=data.dates.filter(e=>$('dscope').value==='all'||e.date.startsWith(year+'-')).sort((a,b)=>a.date.localeCompare(b.date));$('daterows').innerHTML=dl.length?dl.map(e=>`<div class="panel"><div class="toolbar"><div><b>${fmt(e.date)} — ${esc(e.name)}</b><br><small>${esc(e.category)} · ${esc(e.priority)} · ${esc(e.notes||'')}</small></div><div><button class="btn" onclick="editDate('${e.id}')">Edit</button> <button class="btn" onclick="removeItem('dates','${e.id}')">Delete</button></div></div></div>`).join(''):'<p class="empty">No important dates added yet.</p>'}
+
+function renderYear(){
+ $('yeartitle').textContent=year+' at a glance';
+ const wd=['S','M','T','W','T','F','S'];let out='';
+ for(let m=0;m<12;m++){
+  const first=new Date(year,m,1).getDay(),days=new Date(year,m+1,0).getDate();
+  const mt=data.tasks.filter(t=>t.date.startsWith(year+'-'+String(m+1).padStart(2,'0'))).length;
+  let g=wd.map((x,i)=>`<div class="wd">${x}</div>`).join('');
+  for(let i=0;i<first;i++)g+='<div></div>';
+  for(let d=1;d<=days;d++){
+   const iso=`${year}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+   const ts=data.tasks.filter(t=>t.date===iso),ev=data.dates.some(t=>t.date===iso);
+   const cls=['d'];if((first+d-1)%7===0)cls.push('sun');if(ts.length)cls.push('has');if(ts.length&&ts.every(t=>t.status==='Done'))cls.push('alldone');if(ev)cls.push('ev');if(selected===iso)cls.push('sel');if(iso===todayISO)cls.push('now');
+   g+=`<div class="${cls.join(' ')}" data-date="${iso}" data-m="${m}">${d}</div>`;
+  }
+  out+=`<div class="ymonth"><h4 data-m="${m}">${months[m]}<small>${mt} task${mt===1?'':'s'}</small></h4><div class="mini">${g}</div></div>`;
+ }
+ $('yeargrid').innerHTML=out;
+ const go=(m,date)=>{month=m;if(date){selected=date;$('taskdate').value=date}renderCalendar();document.querySelector('[data-tab="calendar"]').click()};
+ document.querySelectorAll('#yeargrid h4').forEach(h=>h.onclick=()=>go(+h.dataset.m));
+ document.querySelectorAll('#yeargrid .d').forEach(el=>el.onclick=()=>go(+el.dataset.m,el.dataset.date));
+}
+function renderAll(){$('ptitle').textContent=year+' Planner';document.title=year+' Planner';$('yearinput').value=year;renderYear();renderStats();renderCalendar();renderTasks();renderGoals();renderDates()}
+function clearTask(){$('taskform').reset();$('taskid').value='';$('taskformtitle').textContent='Add a task';$('taskdate').value=selected}
+function clearGoal(){$('goalform').reset();$('goalid').value='';$('goalformtitle').textContent='Add a top goal'}
+function clearDate(){$('dateform').reset();$('dateid').value='';$('dateformtitle').textContent='Add an important date'}
+$('taskform').onsubmit=e=>{e.preventDefault();let id=$('taskid').value||uid(),obj={id,date:$('taskdate').value,task:$('taskname').value,category:$('taskcategory').value,priority:$('taskpriority').value,assigned:$('taskassigned').value,status:$('taskstatus').value,notes:$('tasknotes').value};let i=data.tasks.findIndex(x=>x.id===id);if(i<0)data.tasks.push(obj);else data.tasks[i]=obj;selected=obj.date;year=+selected.slice(0,4);month=+selected.slice(5,7)-1;clearTask();save()};
+$('goalform').onsubmit=e=>{e.preventDefault();let id=$('goalid').value||uid(),obj={id,category:$('goalcategory').value,goal:$('goalname').value,step:$('goalstep').value,status:$('goalstatus').value,date:$('goaldate').value};let i=data.goals.findIndex(x=>x.id===id);if(i<0)data.goals.push(obj);else data.goals[i]=obj;clearGoal();save()};
+$('dateform').onsubmit=e=>{e.preventDefault();let id=$('dateid').value||uid(),obj={id,date:$('eventdate').value,name:$('eventname').value,category:$('eventcategory').value,priority:$('eventpriority').value,notes:$('eventnotes').value};let i=data.dates.findIndex(x=>x.id===id);if(i<0)data.dates.push(obj);else data.dates[i]=obj;selected=obj.date;year=+selected.slice(0,4);month=+selected.slice(5,7)-1;clearDate();save()};
+window.editTask=id=>{let t=data.tasks.find(x=>x.id===id);$('taskid').value=id;[['taskdate','date'],['taskname','task'],['taskcategory','category'],['taskpriority','priority'],['taskassigned','assigned'],['taskstatus','status'],['tasknotes','notes']].forEach(([a,b])=>$(a).value=t[b]||'');$('taskformtitle').textContent='Edit task';document.querySelector('[data-tab="tasks"]').click()};
+window.editGoal=id=>{let g=data.goals.find(x=>x.id===id);$('goalid').value=id;[['goalcategory','category'],['goalname','goal'],['goalstep','step'],['goalstatus','status'],['goaldate','date']].forEach(([a,b])=>$(a).value=g[b]||'');$('goalformtitle').textContent='Edit goal'};
+window.editDate=id=>{let d=data.dates.find(x=>x.id===id);$('dateid').value=id;[['eventdate','date'],['eventname','name'],['eventcategory','category'],['eventpriority','priority'],['eventnotes','notes']].forEach(([a,b])=>$(a).value=d[b]||'');$('dateformtitle').textContent='Edit important date'};
+window.removeItem=(key,id)=>{askConfirm('Delete this entry?',()=>{data[key]=data[key].filter(x=>x.id!==id);save()})};
+$('taskclear').onclick=clearTask;$('goalclear').onclick=clearGoal;$('dateclear').onclick=clearDate;$('taskfilter').oninput=renderTasks;
+$('month').onchange=e=>{month=+e.target.value;renderCalendar()};months.forEach((m,i)=>$('month').add(new Option(m,i)));
+function setView(y,m){if(m<0){m=11;y--}if(m>11){m=0;y++}year=Math.min(2100,Math.max(1900,y));month=m;renderAll()}
+function changeYear(y){y=Math.min(2100,Math.max(1900,Math.round(+y)||year));const dim=new Date(y,month+1,0).getDate();selected=y+'-'+pad(month+1)+'-'+pad(Math.min(+selected.slice(8,10),dim));year=y;$('taskdate').value=selected;renderAll()}
+$('prev').onclick=()=>setView(year,month-1);$('next').onclick=()=>setView(year,month+1);
+$('yprev').onclick=()=>changeYear(year-1);$('ynext').onclick=()=>changeYear(year+1);$('yearinput').onchange=e=>changeYear(e.target.value);
+$('ytoday').onclick=()=>{year=T.getFullYear();month=T.getMonth();selected=todayISO;$('taskdate').value=selected;renderAll()};
+$('taskscope').onchange=renderTasks;$('dscope').onchange=renderDates;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))});
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});download(blob,'planner-backup.json')};
+$('importfile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.tasks||!x.goals||!x.dates)throw Error();askConfirm('Replace current planner data with this backup?',()=>{data=x;save()})}catch(err){toast('This backup file is not valid.')}e.target.value=''};
+$('csv').onclick=()=>{let rows=[['Date','Day','Task','Category','Priority','Assigned To','Status','Notes'],...data.tasks.map(t=>[t.date,dayName(t.date),t.task,t.category,t.priority,t.assigned,t.status,t.notes])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download(new Blob([csv],{type:'text/csv'}),'planner-tasks.csv')};
+async function download(blob,name){
+ try{if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return}
+  const d=await window.claude.use('downloads');
+  if(!d){toast('Downloads are not available in this view. Open the planner link in a browser tab signed in to Claude.');return}
+  await d.save({filename:name,data:blob});toast('Saved '+name)
+ }catch(e){if(!e||e.code!=='declined')toast('Could not save the file.')}}
+load();$('taskdate').value=selected;renderAll();
+</script>
+</body></html>
